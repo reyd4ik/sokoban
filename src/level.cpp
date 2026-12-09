@@ -2,6 +2,7 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
+#include <queue>
 
 std::optional<Level> LevelParser::fromText(const std::string& text, const std::string& name) {
     Level lvl;
@@ -49,11 +50,40 @@ std::optional<Level> LevelParser::fromText(const std::string& text, const std::s
     for (auto& r : lvl.tiles){
         lvl.width = std::max(lvl.width, (int)r.size());
     } 
+
     for (auto& r : lvl.tiles){
         r.resize(lvl.width, ' ');
     } 
+
     if (lvl.playerX < 0) {
         std::cerr << "Нет игрока (@)\n"; return std::nullopt;
+    }
+
+    lvl.isFloor.assign(lvl.height, std::vector<bool>(lvl.width, false));
+    std::queue<std::pair<int, int>> q;
+    
+    if (lvl.playerX >= 0 && lvl.playerY >= 0) {
+        q.push({lvl.playerX, lvl.playerY});
+        lvl.isFloor[lvl.playerY][lvl.playerX] = true;
+
+        int dx[] = {0, 0, 1, -1};
+        int dy[] = {1, -1, 0, 0};
+
+        while (!q.empty()) {
+            auto [cx, cy] = q.front();
+            q.pop();
+
+            for (int i = 0; i < 4; ++i) {
+                int nx = cx + dx[i];
+                int ny = cy + dy[i];
+                if (nx >= 0 && nx < lvl.width && ny >= 0 && ny < lvl.height) {
+                    if (!lvl.isFloor[ny][nx] && lvl.tiles[ny][nx] != '#') {
+                        lvl.isFloor[ny][nx] = true;
+                        q.push({nx, ny});
+                    }
+                }
+            }
+        }
     }
     int goals = 0;
     for (auto& r : lvl.tiles){

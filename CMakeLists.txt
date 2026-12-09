@@ -20,6 +20,8 @@ add_executable(sokoban
     src/main.cpp
     src/level.cpp
     src/game.cpp
+    src/graphics.cpp
+    src/audio.cpp
 )
 
 target_include_directories(sokoban PRIVATE include)
@@ -28,4 +30,5 @@ target_link_libraries(sokoban PRIVATE raylib)
 
 target_compile_definitions(sokoban PRIVATE
     LEVELS_DIR="${CMAKE_SOURCE_DIR}/levels"
+    ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets"
 )
